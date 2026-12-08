@@ -1,3 +1,3 @@
-// Set this to your Hugging Face Space ID, e.g. "your-account/sibs-model".
-// Never put access tokens or passwords in this browser configuration.
-window.SIBS_CONFIG = { HF_SPACE_ID: "" };
+// Sibs runs its own exported model in the visitor's browser.
+// No hosted AI API or paid inference server is used.
+window.SIBS_CONFIG = { MODEL_URL: "./models/sibs-image.onnx" };
