@@ -4,12 +4,13 @@ import os
 import uuid
 
 import gradio as gr
-from PIL import Image
+import spaces
 
 DATA_DIR = Path(os.environ.get("SIBS_DATA_DIR", "/data/sibs"))
 CONTRIBUTIONS_DIR = DATA_DIR / "contributions"
+CONTRIBUTION_IMAGES_DIR = CONTRIBUTIONS_DIR / "images"
 MODEL_PATH = Path(os.environ.get("SIBS_MODEL_PATH", str(DATA_DIR / "sibs_image_model.pt")))
-CONTRIBUTIONS_DIR.mkdir(parents=True, exist_ok=True)
+CONTRIBUTION_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
 # The generator is intentionally initialized from random weights.
 # It will not generate meaningful images until trained with train.py.
@@ -32,15 +33,14 @@ def load_model():
     return _model
 
 
+@spaces.GPU(duration=120)
 def generate_image(prompt):
     if not prompt or not prompt.strip():
         raise gr.Error("Bitte beschreibe zuerst dein Bild.")
     try:
-        import torch
         from image_model import sample_image
         model, device = load_model()
-        image = sample_image(model, prompt.strip(), device=device)
-        return image
+        return sample_image(model, prompt.strip(), device=device)
     except RuntimeError as exc:
         if str(exc) == "MODEL_NOT_READY":
             raise gr.Error("MODEL_NOT_READY")
@@ -56,10 +56,10 @@ def contribute_image(image, caption, consent):
         raise gr.Error("Bild und Beschreibung sind erforderlich.")
     # Only explicit opt-in contributions are written to the Space data directory.
     filename = f"{uuid.uuid4().hex}.png"
-    image.convert("RGB").save(CONTRIBUTIONS_DIR / filename, format="PNG")
+    image.convert("RGB").save(CONTRIBUTION_IMAGES_DIR / filename, format="PNG")
     record = {
-        "image": filename,
-        "caption": caption.strip()[:700],
+        "file_name": f"images/{filename}",
+        "text": caption.strip()[:700],
         "consent": True,
     }
     with (CONTRIBUTIONS_DIR / "metadata.jsonl").open("a", encoding="utf-8") as file:
