@@ -1,16 +1,92 @@
-import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.mjs";
-const words={
-de:{loading:"Sibs lädt das eigene Bildmodell…",empty:"Bitte beschreibe zuerst dein Bild.",missing:"Das eigene Modell ist noch nicht bereit. Es muss zuerst trainiert und als models/sibs-image.onnx veröffentlicht werden.",failed:"Das Bild konnte nicht erstellt werden. Prüfe, ob dein Browser WebAssembly unterstützt.",done:"Hier ist dein Bild!",generate:"Bild generieren",contribution:"Community-Training wird für den kostenlosen Browserbetrieb vorbereitet."},
-en:{loading:"Sibs is loading its own image model…",empty:"Please describe your image first.",missing:"The custom model is not ready yet. Train it and publish it as models/sibs-image.onnx.",failed:"Image generation failed. Check WebAssembly support.",done:"Here is your image!",generate:"Generate image",contribution:"Community training is being prepared for the free browser version."}};
-let lang="de",sessionPromise=null;const $=id=>document.getElementById(id),t=k=>words[lang][k]||k;
-function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3500)}
-function apply(){document.documentElement.lang=lang;$("languageToggle").textContent=lang.toUpperCase();$("generateButton").querySelector("span:last-child").textContent=t("generate");$("connectionText").textContent=lang==="de"?"Eigenes Bildmodell wird im Browser geladen":"Loading custom image model in browser"}
-async function session(){if(!sessionPromise){const url=new URL(window.SIBS_CONFIG?.MODEL_URL||"./models/sibs-image.onnx",import.meta.url).href;const r=await fetch(url,{method:"HEAD"});if(!r.ok)throw Error("MODEL_MISSING");ort.env.wasm.numThreads=1;sessionPromise=ort.InferenceSession.create(url,{executionProviders:["wasm"]});$("connectionText").textContent=lang==="de"?"Eigenes Bildmodell bereit":"Custom image model ready"}return sessionPromise}
-async function tokensFor(prompt){const ids=[];for(const w of prompt.toLowerCase().trim().split(/\s+/).filter(Boolean).slice(0,32)){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(w));ids.push(new DataView(h).getUint32(0,true)%8191+1)}while(ids.length<32)ids.push(0);return BigInt64Array.from(ids.map(BigInt))}
-function normal(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-const ab=[];{let p=1;for(let i=0;i<1000;i++){p*=1-(.0001+(.02-.0001)*i/999);ab.push(p)}}
-async function makeImage(prompt){const s=await session(),tok=await tokensFor(prompt);let x=Float32Array.from({length:12288},normal);for(let i=0;i<40;i++){const time=Math.round(999-i*999/39),out=await s.run({noisy_image:new ort.Tensor("float32",x,[1,3,64,64]),timesteps:new ort.Tensor("int64",BigInt64Array.of(BigInt(time)),[1]),token_ids:new ort.Tensor("int64",tok,[1,32])});const n=out.predicted_noise.data,a=ab[time],next=i===39?1:ab[Math.round(999-(i+1)*999/39)],y=new Float32Array(x.length);for(let j=0;j<x.length;j++){const clean=(x[j]-Math.sqrt(1-a)*n[j])/Math.sqrt(a);y[j]=i===39?clean:Math.sqrt(next)*clean+Math.sqrt(1-next)*n[j]}x=y}return x}
-function render(data){const c=document.createElement("canvas");c.width=c.height=64;const ctx=c.getContext("2d"),im=ctx.createImageData(64,64);for(let p=0;p<4096;p++){for(let k=0;k<3;k++)im.data[p*4+k]=Math.round((Math.max(-1,Math.min(1,data[k*4096+p]))+1)*127.5);im.data[p*4+3]=255}ctx.putImageData(im,0,0);const img=document.createElement("img");img.src=c.toDataURL("image/png");img.alt="Sibs generiertes Bild";img.className="generated-image";$("result").replaceChildren(img)}
-$("languageToggle").addEventListener("click",()=>{lang=lang==="de"?"en":"de";apply()});
-$("generateButton").addEventListener("click",async()=>{const p=$("prompt").value.trim();if(!p){toast(t("empty"));return}const b=$("generateButton");b.disabled=true;b.querySelector("span:last-child").textContent=t("loading");$("resultSection").hidden=false;$("result").textContent=t("loading");$("resultCaption").textContent="";try{render(await makeImage(p));$("resultCaption").textContent=t("done")}catch(e){sessionPromise=null;$("connectionText").textContent=lang==="de"?"Bildmodell nicht installiert":"Image model not installed";$("result").textContent=e.message==="MODEL_MISSING"?t("missing"):t("failed")}finally{b.disabled=false;b.querySelector("span:last-child").textContent=t("generate")}});
-apply();
+const API_URL = "https://sibs-image-api.samuelsingh368.workers.dev/generate";
+
+const words = {
+  de: {
+    empty: "Bitte beschreibe zuerst dein Bild.",
+    loading: "Sibs erstellt dein Bild …",
+    failed: "Das Bild konnte nicht erstellt werden. Bitte versuche es erneut.",
+    done: "Hier ist dein Bild!",
+    generate: "Bild generieren",
+    ready: "Sibs-Bildgenerator verbunden",
+    waiting: "Bereit für deine Bildbeschreibung"
+  },
+  en: {
+    empty: "Please describe your image first.",
+    loading: "Sibs is creating your image …",
+    failed: "The image could not be created. Please try again.",
+    done: "Hier ist dein Bild!",
+    generate: "Generate image",
+    ready: "Sibs image generator connected",
+    waiting: "Ready for your image prompt"
+  }
+};
+
+let lang = "de";
+const $ = id => document.getElementById(id);
+const t = key => words[lang][key] || key;
+
+function toast(message) {
+  const element = $("toast");
+  element.textContent = message;
+  element.classList.add("show");
+  setTimeout(() => element.classList.remove("show"), 3500);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  $("languageToggle").textContent = lang.toUpperCase();
+  $("generateButton").querySelector("span:last-child").textContent = t("generate");
+  $("connectionText").textContent = t("ready");
+}
+
+function showImage(dataUrl) {
+  const image = document.createElement("img");
+  image.src = dataUrl;
+  image.alt = "Von Sibs generiertes Bild";
+  image.className = "generated-image";
+  $("result").replaceChildren(image);
+}
+
+$("languageToggle").addEventListener("click", () => {
+  lang = lang === "de" ? "en" : "de";
+  applyLanguage();
+});
+
+$("generateButton").addEventListener("click", async () => {
+  const prompt = $("prompt").value.trim();
+  if (!prompt) {
+    toast(t("empty"));
+    return;
+  }
+
+  const button = $("generateButton");
+  button.disabled = true;
+  button.querySelector("span:last-child").textContent = t("loading");
+  $("resultSection").hidden = false;
+  $("result").textContent = t("loading");
+  $("resultCaption").textContent = "";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.image) {
+      throw new Error(data.error || "Generation failed");
+    }
+
+    showImage(data.image);
+    $("resultCaption").textContent = t("done");
+  } catch (error) {
+    $("result").textContent = t("failed");
+    toast(error.message || t("failed"));
+  } finally {
+    button.disabled = false;
+    button.querySelector("span:last-child").textContent = t("generate");
+  }
+});
+
+applyLanguage();
