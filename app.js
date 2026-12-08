@@ -1,35 +1,89 @@
 import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/+esm";
+
 const translations = {
- de:{newChat:"Neuer Chat",workspace:"WORKSPACE",chat:"Chat",images:"Bilder",notConnected:"KI-Backend noch nicht verbunden",founder:"Mitgründer",workspaceTitle:"Dein Workspace",private:"Privater Bereich",headline:"Was möchtest du erschaffen?",subheadline:"Schreib Sibs, was du brauchst. Wir bauen hier deine eigene KI-Plattform auf.",suggest1:"Etwas verständlich erklären",suggest2:"Eine Idee entwickeln",suggest3:"Code schreiben",backendNote:"Die Webseite ist bereit. Verbinde jetzt das eigene Modell über die Konfiguration.",placeholder:"Schreibe eine Nachricht an Sibs…",chatModeLabel:"Chat-Modus",disclaimer:"Sibs nutzt eigene Open-Source-Modelle. Die kostenlose GPU-Nutzung ist begrenzt.",imagePlaceholder:"Beschreibe das Bild, das Sibs erstellen soll…",imageModeLabel:"Bild-Modus",backendMissing:"Das KI-Backend ist noch nicht konfiguriert. Trage deine Hugging Face Space-ID in config.js ein.",imageMissing:"Die Bildgenerierung ist noch nicht konfiguriert. Trage deine Hugging Face Space-ID in config.js ein.",empty:"Schreibe zuerst eine Nachricht.",newChatToast:"Neuer Chat gestartet.",attach:"Dateianhänge kommen später dazu.",connecting:"Verbinde mit Sibs-Modell…",connectionError:"Verbindung fehlgeschlagen. Prüfe, ob dein Hugging Face Space läuft.",imageError:"Das Bild konnte nicht erstellt werden. Prüfe den Space und das GPU-Kontingent."},
- en:{newChat:"New chat",workspace:"WORKSPACE",chat:"Chat",images:"Images",notConnected:"AI backend not connected yet",founder:"Co-founder",workspaceTitle:"Your workspace",private:"Private area",headline:"What would you like to create?",subheadline:"Tell Sibs what you need. We are building your own AI platform here.",suggest1:"Explain something clearly",suggest2:"Develop an idea",suggest3:"Write code",backendNote:"The website is ready. Connect the custom model using the configuration.",placeholder:"Write a message to Sibs…",chatModeLabel:"Chat mode",disclaimer:"Sibs uses its own open-source models. Free GPU usage is limited.",imagePlaceholder:"Describe the image you want Sibs to create…",imageModeLabel:"Image mode",backendMissing:"The AI backend is not configured. Add your Hugging Face Space ID to config.js.",imageMissing:"Image generation is not configured. Add your Hugging Face Space ID to config.js.",empty:"Write a message first.",newChatToast:"New chat started.",attach:"File attachments will be added later.",connecting:"Connecting to Sibs model…",connectionError:"Connection failed. Check whether your Hugging Face Space is running.",imageError:"The image could not be generated. Check the Space and GPU quota."}
+ de:{
+  workspace:"IMAGE WORKSPACE",imageAI:"Bilder-KI",notConnected:"Bildmodell noch nicht verbunden",imageGenerator:"Bildgenerator",workspaceTitle:"Sibs Bilderstudio",
+  headline:"Was möchtest du erschaffen?",subheadline:"Beschreibe dein Bild. Sibs erstellt daraus ein Bild.",promptLabel:"Deine Bildbeschreibung",promptPlaceholder:"Beschreibe das Bild, das Sibs erstellen soll…",
+  resolution:"Erste Modellversion: 64 × 64 Pixel",generate:"Bild generieren",resultTitle:"Dein Ergebnis",trainingTitle:"Sibs beim Lernen helfen",
+  trainingInfo:"Du kannst freiwillig ein Bild mit Beschreibung als Trainingsbeispiel einreichen. Es wird nicht ungefragt verwendet.",
+  trainingPromptLabel:"Was zeigt das Bild?",trainingPlaceholder:"Kurze Bildbeschreibung…",chooseImage:"Bild auswählen",
+  consent:"Ich willige ein, dass dieses Bild und die Beschreibung als Trainingsdaten für Sibs gespeichert und verwendet werden.",
+  contribute:"Freiwillig zum Training beitragen",storageNote:"Hinweis: Im kostenlosen Hosting können eingereichte Daten bei einem Neustart verloren gehen. Dauerhaftes Community-Training wird erst nach Einrichtung eines persistenten Datenspeichers aktiviert.",
+  disclaimer:"Sibs ist eine experimentelle Bilder-KI. Das Modell muss zunächst trainiert werden.",
+  missing:"Das Bildmodell ist noch nicht verbunden. Die Space-ID fehlt in config.js.",connecting:"Sibs erstellt dein Bild…",
+  connectionError:"Verbindung fehlgeschlagen. Prüfe, ob das Sibs-Modell online ist.",modelNotReady:"Das eigene Sibs-Modell wurde noch nicht trainiert. Es kann noch keine Bilder erzeugen.",
+  imageError:"Das Bild konnte nicht erstellt werden. Prüfe das Backend.",empty:"Bitte beschreibe zuerst dein Bild.",
+  consentRequired:"Bitte bestätige zuerst deine freiwillige Einwilligung.",fileRequired:"Bitte wähle ein Bild aus.",
+  contributionSent:"Danke! Dein Bild wurde als Trainingsbeitrag eingereicht.",contributionError:"Der Trainingsbeitrag konnte nicht gespeichert werden.",
+  uploadBusy:"Beitrag wird übermittelt…",ready:"Bildmodell verbunden"
+ },
+ en:{
+  workspace:"IMAGE WORKSPACE",imageAI:"Image AI",notConnected:"Image model not connected",imageGenerator:"Image generator",workspaceTitle:"Sibs Image Studio",
+  headline:"What would you like to create?",subheadline:"Describe your image. Sibs will create it.",promptLabel:"Your image prompt",promptPlaceholder:"Describe the image you want Sibs to create…",
+  resolution:"First model version: 64 × 64 pixels",generate:"Generate image",resultTitle:"Your result",trainingTitle:"Help Sibs learn",
+  trainingInfo:"You can voluntarily submit an image and caption as a training example. Nothing is used without your consent.",
+  trainingPromptLabel:"What is shown in the image?",trainingPlaceholder:"Short image description…",chooseImage:"Choose image",
+  consent:"I agree that this image and its caption may be stored and used as training data for Sibs.",
+  contribute:"Voluntarily contribute to training",storageNote:"Note: On free hosting, submitted data may be lost when the Space restarts. Persistent community training will only be enabled after persistent storage is configured.",
+  disclaimer:"Sibs is an experimental image AI. The model must be trained first.",
+  missing:"The image model is not connected yet. The Space ID is missing in config.js.",connecting:"Sibs is creating your image…",
+  connectionError:"Connection failed. Check whether the Sibs model is online.",modelNotReady:"The custom Sibs model has not been trained yet. It cannot generate images yet.",
+  imageError:"The image could not be created. Check the backend.",empty:"Please describe your image first.",
+  consentRequired:"Please confirm your voluntary consent first.",fileRequired:"Please choose an image first.",
+  contributionSent:"Thank you! Your image was submitted as a training contribution.",contributionError:"The training contribution could not be saved.",
+  uploadBusy:"Submitting contribution…",ready:"Image model connected"
+ }
 };
-let language="de",mode="chat",clientPromise=null,chatHistory=[];
-const $=id=>document.getElementById(id),messages=$("messages"),welcome=$("welcome"),promptBox=$("prompt");
-function t(k){return translations[language][k]||k}
-function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
-function applyLanguage(){document.documentElement.lang=language;document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll("[data-i18n-placeholder]").forEach(e=>e.placeholder=t(e.dataset.i18nPlaceholder));$("languageToggle").textContent=language.toUpperCase();updateMode()}
-function updateMode(){$("chatMode").classList.toggle("active",mode==="chat");$("imageMode").classList.toggle("active",mode==="image");$("modeIndicator").textContent=(mode==="chat"?"◉ ":"▧ ")+t(mode==="chat"?"chatModeLabel":"imageModeLabel");promptBox.placeholder=t(mode==="chat"?"placeholder":"imagePlaceholder")}
-function addMessage(text,who){const row=document.createElement("div");row.className="message "+who;const avatar=document.createElement("div");avatar.className="message-avatar";avatar.textContent="S";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;row.append(avatar,bubble);messages.append(row);row.scrollIntoView({behavior:"smooth",block:"nearest"});return bubble}
-function addImageMessage(url){const row=document.createElement("div");row.className="message assistant";const avatar=document.createElement("div");avatar.className="message-avatar";avatar.textContent="S";const bubble=document.createElement("div");bubble.className="bubble";const img=document.createElement("img");img.src=url;img.alt="Von Sibs generiertes Bild";img.className="generated-image";img.loading="lazy";bubble.append(img);row.append(avatar,bubble);messages.append(row);row.scrollIntoView({behavior:"smooth",block:"nearest"})}
-function resetChat(){messages.replaceChildren();welcome.hidden=false;promptBox.value="";chatHistory=[];clientPromise=null;promptBox.focus();toast(t("newChatToast"))}
-async function getClient(){const space=(window.SIBS_CONFIG?.HF_SPACE_ID||"").trim();if(!space)throw new Error("NO_SPACE");if(!clientPromise)clientPromise=Client.connect(space);return clientPromise}
-$("newChat").addEventListener("click",resetChat);
-$("chatMode").addEventListener("click",()=>{mode="chat";updateMode()});
-$("imageMode").addEventListener("click",()=>{mode="image";updateMode()});
+
+let language="de", clientPromise=null;
+const $=id=>document.getElementById(id);
+function t(key){return translations[language][key]||key}
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3000)}
+function applyLanguage(){
+ document.documentElement.lang=language;
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+ $("languageToggle").textContent=language.toUpperCase();
+}
+async function getClient(){
+ const space=(window.SIBS_CONFIG?.HF_SPACE_ID||"").trim();
+ if(!space)throw new Error("NO_SPACE");
+ if(!clientPromise)clientPromise=Client.connect(space);
+ return clientPromise;
+}
 $("languageToggle").addEventListener("click",()=>{language=language==="de"?"en":"de";applyLanguage()});
-$("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-$("attachButton").addEventListener("click",()=>toast(t("attach")));
-document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{promptBox.value=b.dataset.prompt;promptBox.focus()}));
-promptBox.addEventListener("input",()=>{promptBox.style.height="auto";promptBox.style.height=Math.min(promptBox.scrollHeight,160)+"px"});
-$("composer").addEventListener("submit",async ev=>{
- ev.preventDefault();const value=promptBox.value.trim();if(!value){toast(t("empty"));return}
- welcome.hidden=true;addMessage(value,"user");promptBox.value="";promptBox.style.height="auto";$("sendButton").disabled=true;
- const waiting=addMessage(t("connecting"),"assistant");
+$("generateButton").addEventListener("click",async()=>{
+ const prompt=$("prompt").value.trim();
+ if(!prompt){toast(t("empty"));return}
+ const button=$("generateButton");
+ button.disabled=true;button.textContent=t("connecting");
+ $("resultSection").hidden=false;$("result").replaceChildren();
+ $("result").textContent=t("connecting");$("resultCaption").textContent="";
  try{
   const client=await getClient();
-  if(mode==="chat"){const result=await client.predict("/chat",[value,chatHistory]);const answer=String(result.data?.[0]??"");waiting.textContent=answer;chatHistory.push({role:"user",content:value},{role:"assistant",content:answer});chatHistory=chatHistory.slice(-16)}
-  else{const result=await client.predict("/generate_image",[value]);const out=result.data?.[0];waiting.remove();const url=typeof out==="string"?out:out?.url;if(!url)throw new Error("NO_IMAGE");addImageMessage(url)}
- }catch(err){waiting.textContent=err.message==="NO_SPACE"?t("backendMissing"):(mode==="chat"?t("connectionError"):t("imageError"));clientPromise=null}
- finally{$("sendButton").disabled=false;promptBox.focus()}
+  const response=await client.predict("/generate_image",[prompt]);
+  const output=response.data?.[0];
+  const url=typeof output==="string"?output:output?.url;
+  if(!url)throw new Error("NO_IMAGE");
+  const image=document.createElement("img");image.src=url;image.alt="Sibs generiertes Bild";image.className="generated-image";
+  $("result").replaceChildren(image);
+  $("resultCaption").textContent=language==="de"?"Hier ist dein Bild!":"Here is your image!";
+ }catch(error){
+  clientPromise=null;
+  $("result").textContent=error.message==="NO_SPACE"?t("missing"):error.message==="MODEL_NOT_READY"?t("modelNotReady"):error.message==="NO_IMAGE"?t("imageError"):t("connectionError");
+ }finally{button.disabled=false;button.innerHTML='<span>✦</span><span>'+t("generate")+'</span>'}
+});
+$("contributeButton").addEventListener("click",async()=>{
+ const file=$("trainingImage").files?.[0],caption=$("trainingPrompt").value.trim();
+ if(!file){toast(t("fileRequired"));return}
+ if(!$("trainingConsent").checked){toast(t("consentRequired"));return}
+ if(!caption){toast(t("empty"));return}
+ const button=$("contributeButton");button.disabled=true;button.textContent=t("uploadBusy");
+ try{
+  const client=await getClient();
+  await client.predict("/contribute_image",[file,caption,true]);
+  toast(t("contributionSent"));$("trainingImage").value="";$("trainingPrompt").value="";$("trainingConsent").checked=false;
+ }catch(error){clientPromise=null;toast(t("contributionError"))}
+ finally{button.disabled=false;button.textContent=t("contribute")}
 });
 applyLanguage();
