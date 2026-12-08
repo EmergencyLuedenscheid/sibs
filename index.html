@@ -4,66 +4,60 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d18">
-  <meta name="description" content="Sibs – deine eigene KI-Plattform.">
-  <title>Sibs — Deine KI</title>
+  <meta name="description" content="Sibs – deine eigene Bilder-KI.">
+  <title>Sibs — Image AI</title>
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="Sibs Startseite">
-        <span class="brand-mark">S</span><span>Sibs</span>
-      </a>
-      <button class="new-chat" id="newChat"><span>＋</span> <span data-i18n="newChat">Neuer Chat</span></button>
-      <div class="side-label" data-i18n="workspace">WORKSPACE</div>
-      <button class="nav-item active" id="chatMode"><span>◉</span><span data-i18n="chat">Chat</span></button>
-      <button class="nav-item" id="imageMode"><span>▧</span><span data-i18n="images">Bilder</span></button>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Sibs Startseite"><span class="brand-mark">S</span><span>Sibs</span></a>
+      <div class="side-label" data-i18n="workspace">IMAGE WORKSPACE</div>
+      <div class="nav-item active"><span>▧</span><span data-i18n="imageAI">Bilder-KI</span></div>
       <div class="sidebar-bottom">
-        <div class="connection"><span class="status-dot"></span><span data-i18n="notConnected">KI-Backend noch nicht verbunden</span></div>
-        <div class="user-chip"><div class="avatar">S</div><div><strong>Samuel</strong><small data-i18n="founder">Mitgründer</small></div></div>
+        <div class="connection"><span class="status-dot"></span><span id="connectionText" data-i18n="notConnected">Bildmodell noch nicht verbunden</span></div>
+        <div class="user-chip"><div class="avatar">S</div><div><strong>Sibs</strong><small data-i18n="imageGenerator">Bildgenerator</small></div></div>
       </div>
     </aside>
-
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu" id="menuToggle" aria-label="Menü">☰</button>
-        <div class="top-title"><span data-i18n="workspaceTitle">Dein Workspace</span><span class="plan-tag">BETA</span></div>
-        <div class="top-actions">
-          <span class="private-label"><span>🔒</span><span data-i18n="private">Privater Bereich</span></span>
-          <button class="language" id="languageToggle" aria-label="Sprache wechseln">DE</button>
-        </div>
+        <div class="top-title"><span data-i18n="workspaceTitle">Sibs Bilderstudio</span><span class="plan-tag">BETA</span></div>
+        <button class="language" id="languageToggle" aria-label="Sprache wechseln">DE</button>
       </header>
-
-      <section class="conversation" id="conversation">
-        <div class="welcome" id="welcome">
+      <section class="content">
+        <div class="hero">
           <div class="welcome-icon">S</div>
-          <p class="eyebrow">YOUR OWN AI WORKSPACE</p>
+          <p class="eyebrow">SIBS IMAGE AI</p>
           <h1 data-i18n="headline">Was möchtest du erschaffen?</h1>
-          <p class="welcome-copy" data-i18n="subheadline">Schreib Sibs, was du brauchst. Wir bauen hier deine eigene KI-Plattform auf.</p>
-          <div class="suggestions">
-            <button class="suggestion" data-prompt="Erkläre mir ein schwieriges Thema einfach."><span>✦</span><span data-i18n="suggest1">Etwas verständlich erklären</span><b>↗</b></button>
-            <button class="suggestion" data-prompt="Hilf mir, eine Idee weiterzuentwickeln."><span>⌘</span><span data-i18n="suggest2">Eine Idee entwickeln</span><b>↗</b></button>
-            <button class="suggestion" data-prompt="Schreibe einen sauberen Code und erkläre ihn."><span>{ }</span><span data-i18n="suggest3">Code schreiben</span><b>↗</b></button>
-          </div>
+          <p class="welcome-copy" data-i18n="subheadline">Beschreibe dein Bild. Sibs erstellt daraus ein Bild.</p>
         </div>
-        <div class="messages" id="messages" aria-live="polite"></div>
-      </section>
-
-      <section class="composer-wrap">
-        <div class="backend-note" id="backendNote"><span class="status-dot"></span><span data-i18n="backendNote">Die Oberfläche steht. Das eigene KI-Modell wird als Nächstes angebunden.</span></div>
-        <form class="composer" id="composer">
-          <textarea id="prompt" rows="1" placeholder="Schreibe eine Nachricht an Sibs…" data-i18n-placeholder="placeholder" aria-label="Nachricht"></textarea>
-          <div class="composer-footer">
-            <div class="composer-tools">
-              <button type="button" class="tool-button" id="attachButton" title="Anhang (bald verfügbar)">＋</button>
-              <span class="mode-indicator" id="modeIndicator">◉ <span data-i18n="chatModeLabel">Chat-Modus</span></span>
-            </div>
-            <button class="send-button" id="sendButton" type="submit" aria-label="Senden">↑</button>
+        <section class="generator">
+          <label for="prompt" data-i18n="promptLabel">Deine Bildbeschreibung</label>
+          <textarea id="prompt" rows="3" maxlength="700" placeholder="Beschreibe das Bild, das Sibs erstellen soll…" data-i18n-placeholder="promptPlaceholder"></textarea>
+          <div class="generator-footer">
+            <span class="hint" data-i18n="resolution">Erste Modellversion: 64 × 64 Pixel</span>
+            <button class="send-button" id="generateButton"><span>✦</span><span data-i18n="generate">Bild generieren</span></button>
           </div>
-        </form>
-        <p class="disclaimer" data-i18n="disclaimer">Sibs befindet sich im Aufbau. Antworten werden erst möglich, wenn das eigene Modell verbunden ist.</p>
+        </section>
+        <section class="result-section" id="resultSection" hidden>
+          <div class="result-heading"><h2 data-i18n="resultTitle">Dein Ergebnis</h2><span id="resultStatus"></span></div>
+          <div id="result" class="result"></div>
+          <p id="resultCaption" class="result-caption"></p>
+        </section>
+        <details class="training">
+          <summary data-i18n="trainingTitle">Sibs beim Lernen helfen</summary>
+          <p data-i18n="trainingInfo">Du kannst freiwillig ein Bild mit Beschreibung als Trainingsbeispiel einreichen. Es wird nicht ungefragt verwendet.</p>
+          <label for="trainingPrompt" data-i18n="trainingPromptLabel">Was zeigt das Bild?</label>
+          <textarea id="trainingPrompt" rows="2" maxlength="700" placeholder="Kurze Bildbeschreibung…" data-i18n-placeholder="trainingPlaceholder"></textarea>
+          <label class="upload-label" for="trainingImage" data-i18n="chooseImage">Bild auswählen</label>
+          <input id="trainingImage" type="file" accept="image/png,image/jpeg,image/webp">
+          <label class="consent"><input id="trainingConsent" type="checkbox"><span data-i18n="consent">Ich willige ein, dass dieses Bild und die Beschreibung als Trainingsdaten für Sibs gespeichert und verwendet werden.</span></label>
+          <button class="secondary-button" id="contributeButton" data-i18n="contribute">Freiwillig zum Training beitragen</button>
+          <p class="small-note" data-i18n="storageNote">Hinweis: Im kostenlosen Hosting können eingereichte Daten bei einem Neustart verloren gehen. Dauerhaftes Community-Training wird erst nach Einrichtung eines persistenten Datenspeichers aktiviert.</p>
+        </details>
+        <p class="disclaimer" data-i18n="disclaimer">Sibs ist eine experimentelle Bilder-KI. Das Modell muss zunächst trainiert werden.</p>
       </section>
     </main>
   </div>
