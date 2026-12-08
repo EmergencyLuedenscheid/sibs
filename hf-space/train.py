@@ -1,6 +1,5 @@
 import argparse
 import json
-import random
 from pathlib import Path
 
 import torch
@@ -41,9 +40,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data_dir", required=True)
     parser.add_argument("--output", default="sibs_image_model.pt")
-    parser.add_argument("--steps", type=int, default=10000)
+    parser.add_argument("--steps", type=int, default=10000, help="Additional training steps")
     parser.add_argument("--batch_size", type=int, default=16)
     parser.add_argument("--lr", type=float, default=1e-4)
+    parser.add_argument("--resume", action="store_true", help="Continue from the checkpoint at --output")
     args = parser.parse_args()
 
     torch.manual_seed(42)
@@ -52,14 +52,26 @@ def main():
     if len(dataset) < 2:
         raise RuntimeError("At least two reviewed image-caption pairs are required.")
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, drop_last=False, num_workers=0)
+
+    output = Path(args.output)
     model = SibsImageDiffusion().to(device)
+    start_step = 0
+    if args.resume:
+        if not output.exists():
+            raise FileNotFoundError(f"Cannot resume: checkpoint not found: {output}")
+        checkpoint = torch.load(output, map_location=device, weights_only=False)
+        model.load_state_dict(checkpoint["model"])
+        start_step = int(checkpoint.get("steps", 0))
+        print(f"Resumed checkpoint at step {start_step}")
+
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     betas = torch.linspace(0.0001, 0.02, 1000, device=device)
     alphas = 1.0 - betas
     alpha_bars = torch.cumprod(alphas, dim=0)
+
     model.train()
-    step = 0
-    while step < args.steps:
+    completed = 0
+    while completed < args.steps:
         for images, tokens in loader:
             images, tokens = images.to(device), tokens.to(device)
             t = torch.randint(0, 1000, (images.shape[0],), device=device)
@@ -72,15 +84,15 @@ def main():
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
-            step += 1
-            if step % 100 == 0:
-                print(f"step={step}/{args.steps} loss={loss.item():.5f}")
-            if step >= args.steps:
+            completed += 1
+            if completed % 100 == 0:
+                print(f"step={start_step + completed} loss={loss.item():.5f}")
+            if completed >= args.steps:
                 break
-    output = Path(args.output)
+
     output.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"model": model.cpu().state_dict(), "steps": step}, output)
-    print(f"Saved model: {output}")
+    torch.save({"model": model.cpu().state_dict(), "steps": start_step + completed}, output)
+    print(f"Saved model: {output} (total steps: {start_step + completed})")
 
 
 if __name__ == "__main__":
