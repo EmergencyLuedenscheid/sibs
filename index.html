@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Sibs – deine eigene KI-Plattform.">
+  <title>Sibs — Deine KI</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Sibs Startseite">
+        <span class="brand-mark">S</span><span>Sibs</span>
+      </a>
+      <button class="new-chat" id="newChat"><span>＋</span> <span data-i18n="newChat">Neuer Chat</span></button>
+      <div class="side-label" data-i18n="workspace">WORKSPACE</div>
+      <button class="nav-item active" id="chatMode"><span>◉</span><span data-i18n="chat">Chat</span></button>
+      <button class="nav-item" id="imageMode"><span>▧</span><span data-i18n="images">Bilder</span></button>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="status-dot"></span><span data-i18n="notConnected">KI-Backend noch nicht verbunden</span></div>
+        <div class="user-chip"><div class="avatar">S</div><div><strong>Samuel</strong><small data-i18n="founder">Mitgründer</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Menü">☰</button>
+        <div class="top-title"><span data-i18n="workspaceTitle">Dein Workspace</span><span class="plan-tag">BETA</span></div>
+        <div class="top-actions">
+          <span class="private-label"><span>🔒</span><span data-i18n="private">Privater Bereich</span></span>
+          <button class="language" id="languageToggle" aria-label="Sprache wechseln">DE</button>
+        </div>
+      </header>
+
+      <section class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">S</div>
+          <p class="eyebrow">YOUR OWN AI WORKSPACE</p>
+          <h1 data-i18n="headline">Was möchtest du erschaffen?</h1>
+          <p class="welcome-copy" data-i18n="subheadline">Schreib Sibs, was du brauchst. Wir bauen hier deine eigene KI-Plattform auf.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Erkläre mir ein schwieriges Thema einfach."><span>✦</span><span data-i18n="suggest1">Etwas verständlich erklären</span><b>↗</b></button>
+            <button class="suggestion" data-prompt="Hilf mir, eine Idee weiterzuentwickeln."><span>⌘</span><span data-i18n="suggest2">Eine Idee entwickeln</span><b>↗</b></button>
+            <button class="suggestion" data-prompt="Schreibe einen sauberen Code und erkläre ihn."><span>{ }</span><span data-i18n="suggest3">Code schreiben</span><b>↗</b></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+
+      <section class="composer-wrap">
+        <div class="backend-note" id="backendNote"><span class="status-dot"></span><span data-i18n="backendNote">Die Oberfläche steht. Das eigene KI-Modell wird als Nächstes angebunden.</span></div>
+        <form class="composer" id="composer">
+          <textarea id="prompt" rows="1" placeholder="Schreibe eine Nachricht an Sibs…" data-i18n-placeholder="placeholder" aria-label="Nachricht"></textarea>
+          <div class="composer-footer">
+            <div class="composer-tools">
+              <button type="button" class="tool-button" id="attachButton" title="Anhang (bald verfügbar)">＋</button>
+              <span class="mode-indicator" id="modeIndicator">◉ <span data-i18n="chatModeLabel">Chat-Modus</span></span>
+            </div>
+            <button class="send-button" id="sendButton" type="submit" aria-label="Senden">↑</button>
+          </div>
+        </form>
+        <p class="disclaimer" data-i18n="disclaimer">Sibs befindet sich im Aufbau. Antworten werden erst möglich, wenn das eigene Modell verbunden ist.</p>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
