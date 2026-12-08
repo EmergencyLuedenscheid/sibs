@@ -1,61 +1,47 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070d1c">
-  <meta name="description" content="Sibs – deine KI für beeindruckende Bilder.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12"><meta name="description" content="Sibs – KI-Bildgenerierung">
   <title>Sibs — Image AI</title>
   <link rel="icon" type="image/svg+xml" href="assets/sibs-logo.svg">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="Sibs Startseite"><img src="assets/sibs-logo.svg" alt="Sibs" class="brand-logo"></a>
-      <div class="side-label">DEIN WORKSPACE</div>
-      <div class="nav-item active"><span class="nav-icon">✧</span><span>Bilder-KI</span></div>
-      <div class="sidebar-bottom">
-        <div class="connection"><span class="status-dot"></span><span id="connectionText">Verbinde Sibs …</span></div>
-        <div class="user-chip"><div class="avatar">S</div><div><strong>Sibs Image AI</strong><small>KI. Einfach. Besser.</small></div></div>
-      </div>
+      <button class="new-image" id="newImageButton"><span>＋</span> Neues Bild</button>
+      <div class="side-label">WORKSPACE</div>
+      <div class="nav-item active"><span class="nav-icon">✧</span><span>Bilder erstellen</span></div>
+      <div class="sidebar-bottom"><div class="user-chip"><div class="avatar">S</div><div><strong>Sibs</strong><small>Image Studio</small></div></div></div>
     </aside>
     <main class="main">
-      <header class="topbar">
-        <div class="top-title"><span>Sibs Bilderstudio</span><span class="plan-tag">BETA</span></div>
-        <button class="language" id="languageToggle" aria-label="Sprache wechseln">DE</button>
-      </header>
+      <header class="topbar"><div class="top-title">Bildgenerierung <span class="plan-tag">BETA</span></div><button class="language" id="languageToggle">DE</button></header>
       <section class="content">
         <div class="hero">
-          <img src="assets/sibs-logo.svg" alt="Sibs" class="hero-logo">
-          <p class="eyebrow">DEIN KI-BILDGENERATOR</p>
-          <h1>Deine Idee. Dein Bild. <span>Sibs.</span></h1>
-          <p class="welcome-copy">Beschreibe, was du sehen möchtest – Sibs erstellt dein Bild.</p>
+          <div class="hero-mark"><img src="assets/sibs-logo.svg" alt="Sibs Logo"></div>
+          <h1>Was möchtest du <span>erstellen?</span></h1>
+          <p>Beschreibe deine Idee und lass Sibs daraus ein Bild machen.</p>
         </div>
         <section class="generator">
-          <label for="prompt">Was möchtest du erstellen?</label>
-          <textarea id="prompt" rows="3" maxlength="2048" placeholder="z. B. Ein futuristisches Auto bei Sonnenuntergang …"></textarea>
-          <div class="generator-footer">
-            <span class="hint">Deine Beschreibung kann bis zu 2048 Zeichen enthalten.</span>
-            <button class="send-button" id="generateButton"><span>✦</span><span>Bild generieren</span></button>
-          </div>
+          <label for="prompt">Deine Bildidee</label>
+          <textarea id="prompt" rows="3" maxlength="2048" placeholder="Beschreibe das Bild, das du dir vorstellst …"></textarea>
+          <div class="generator-footer"><span class="hint">Je genauer deine Beschreibung, desto besser das Ergebnis.</span><button class="send-button" id="generateButton"><span>✦</span><span>Bild erstellen</span></button></div>
         </section>
         <section class="loading-panel" id="loadingPanel" hidden aria-live="polite">
-          <div class="loader-orbit"><div class="loader-core">✦</div></div>
-          <h2 id="loadingTitle">Sibs erstellt dein Bild …</h2>
-          <p id="loadingText">Einen Augenblick – deine Idee wird zum Bild.</p>
+          <div class="loading-logo"><img src="assets/sibs-logo.svg" alt=""><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div>
+          <h2 id="loadingTitle">Sibs erstellt dein Bild</h2><p id="loadingText">Deine Idee wird gerade zum Bild.</p>
           <div class="loading-track"><span></span></div>
         </section>
         <section class="result-section" id="resultSection" hidden>
-          <div class="result-heading"><h2>Dein Ergebnis</h2><a id="downloadButton" class="download-button" download="sibs-bild.png" hidden>↓ Bild herunterladen</a></div>
-          <div id="result" class="result"></div>
-          <p id="resultCaption" class="result-caption"></p>
+          <div class="result-heading"><h2>Dein Bild</h2><a id="downloadButton" class="download-button" download="sibs-bild.png" hidden>↓ Herunterladen</a></div>
+          <div id="result" class="result"></div><p id="resultCaption" class="result-caption"></p>
         </section>
-        <footer class="footer"><span>© 2026 Sibs</span><span>Powered by Cloudflare Workers AI</span><span>Mit ♥ von Samuel</span></footer>
+        <div class="suggestions"><span>Ideen zum Ausprobieren</span><div><button class="suggestion" data-prompt="Ein futuristisches Haus inmitten eines leuchtenden Waldes bei Nacht">Futuristisches Haus</button><button class="suggestion" data-prompt="Ein realistischer roter Sportwagen auf einer Küstenstraße bei Sonnenuntergang">Sportwagen am Meer</button><button class="suggestion" data-prompt="Ein niedlicher kleiner Roboter, der in einem gemütlichen Zimmer malt, 3D-Illustration">Kleiner Roboter</button></div></div>
+        <footer class="footer">Sibs Image Studio <span>•</span> Powered by Cloudflare Workers AI</footer>
       </section>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-</body>
-</html>
+</body></html>
