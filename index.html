@@ -1,47 +1,116 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b12"><meta name="description" content="Sibs – KI-Bildgenerierung">
-  <title>Sibs — Image AI</title>
-  <link rel="icon" type="image/svg+xml" href="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png">
-  <link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060912">
+  <meta name="description" content="Sibs – KI-Bildgenerierung">
+  <title>Sibs – Image Studio</title>
+  <link rel="icon" type="image/png" href="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Sibs Startseite"><img src="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png" alt="Sibs" class="brand-logo"></a>
-      <button class="new-image" id="newImageButton"><span>＋</span> Neues Bild</button>
-      <div class="side-label">WORKSPACE</div>
-      <div class="nav-item active"><span class="nav-icon">✧</span><span>Bilder erstellen</span></div>
-      <div class="sidebar-bottom"><div class="user-chip"><div class="avatar">S</div><div><strong>Sibs</strong><small>Image Studio</small></div></div></div>
-    </aside>
-    <main class="main">
-      <header class="topbar"><div class="top-title">Bildgenerierung <span class="plan-tag">BETA</span></div><button class="language" id="languageToggle">DE</button></header>
-      <section class="content">
-        <div class="hero">
-          <div class="hero-mark"><img src="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png" alt="Sibs Logo"></div>
-          <h1>Was möchtest du <span>erstellen?</span></h1>
-          <p>Beschreibe deine Idee und lass Sibs daraus ein Bild machen.</p>
+  <header class="top">
+    <a class="brand" href="#" aria-label="Sibs">
+      <img src="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png" alt="Sibs">
+    </a>
+    <nav class="tabs" aria-label="Navigation">
+      <button class="tab is-active" data-view="studio" type="button" data-i18n="tabStudio">Studio</button>
+      <button class="tab" data-view="gallery" type="button"><span data-i18n="tabGallery">Galerie</span><span class="count" id="count" hidden>0</span></button>
+    </nav>
+    <div class="top-actions">
+      <button class="chip-btn" id="languageToggle" type="button" aria-label="Language">DE</button>
+      <button class="login-btn" id="accountButton" type="button" data-i18n="login">Anmelden</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view studio" id="viewStudio">
+      <div class="stage" id="stage" data-state="idle">
+        <div class="orbits" aria-hidden="true">
+          <svg viewBox="0 0 600 600" focusable="false">
+            <defs>
+              <linearGradient id="ringA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fe0f5"/><stop offset="1" stop-color="#2f6bff"/></linearGradient>
+              <linearGradient id="ringB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7aa2ff"/><stop offset="1" stop-color="#3fe0f5"/></linearGradient>
+            </defs>
+            <g class="ring r1"><g transform="rotate(-24 300 300)"><ellipse cx="300" cy="300" rx="270" ry="92" fill="none" stroke="url(#ringA)" stroke-width="1.5"/><circle cx="570" cy="300" r="6" fill="#3fe0f5"/></g></g>
+            <g class="ring r2"><g transform="rotate(38 300 300)"><ellipse cx="300" cy="300" rx="238" ry="70" fill="none" stroke="url(#ringB)" stroke-width="1" opacity=".7"/><circle cx="62" cy="300" r="4" fill="#7aa2ff"/></g></g>
+            <g class="ring r3"><g transform="rotate(96 300 300)"><ellipse cx="300" cy="300" rx="190" ry="54" fill="none" stroke="url(#ringA)" stroke-width="1" opacity=".45"/></g></g>
+          </svg>
         </div>
-        <section class="generator">
-          <label for="prompt">Deine Bildidee</label>
-          <textarea id="prompt" rows="3" maxlength="2048" placeholder="Beschreibe das Bild, das du dir vorstellst …"></textarea>
-          <div class="generator-footer"><span class="hint">Je genauer deine Beschreibung, desto besser das Ergebnis.</span><button class="send-button" id="generateButton"><span>✦</span><span>Bild erstellen</span></button></div>
-        </section>
-        <section class="loading-panel" id="loadingPanel" hidden aria-live="polite">
-          <div class="loading-logo"><img src="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png" alt=""><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div>
-          <h2 id="loadingTitle">Sibs erstellt dein Bild</h2><p id="loadingText">Deine Idee wird gerade zum Bild.</p>
-          <div class="loading-track"><span></span></div>
-        </section>
-        <section class="result-section" id="resultSection" hidden>
-          <div class="result-heading"><h2>Dein Bild</h2><a id="downloadButton" class="download-button" download="sibs-bild.png" hidden>↓ Herunterladen</a></div>
-          <div id="result" class="result"></div><p id="resultCaption" class="result-caption"></p>
-        </section>
-        <div class="suggestions"><span>Ideen zum Ausprobieren</span><div><button class="suggestion" data-prompt="Ein futuristisches Haus inmitten eines leuchtenden Waldes bei Nacht">Futuristisches Haus</button><button class="suggestion" data-prompt="Ein realistischer roter Sportwagen auf einer Küstenstraße bei Sonnenuntergang">Sportwagen am Meer</button><button class="suggestion" data-prompt="Ein niedlicher kleiner Roboter, der in einem gemütlichen Zimmer malt, 3D-Illustration">Kleiner Roboter</button></div></div>
-        <footer class="footer">Sibs Image Studio <span>•</span> Powered by Cloudflare Workers AI</footer>
-      </section>
-    </main>
-  </div>
+
+        <div class="stage-idle">
+          <img class="mark" src="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png" alt="">
+          <h1 data-i18n="heroTitle">Beschreib es. Sibs malt es.</h1>
+          <p data-i18n="heroText">Schreib unten, was du sehen willst.</p>
+          <div class="ideas" id="ideas"></div>
+        </div>
+
+        <div class="stage-busy" aria-live="polite">
+          <img class="mark pulse" src="Gl%C3%A4nzendes%20Sibs-Tech-Logo%20mit%20Orbit-Ring.png" alt="">
+          <h2 data-i18n="busyTitle">Sibs malt dein Bild</h2>
+          <p><span data-i18n="busyText">Das dauert meist ein paar Sekunden.</span> <span class="timer" id="timer">0 s</span></p>
+        </div>
+
+        <figure class="stage-result">
+          <div class="frame" id="frame"></div>
+          <figcaption class="result-bar">
+            <p class="result-prompt" id="resultPrompt"></p>
+            <div class="result-actions">
+              <a class="action primary" id="downloadButton" download="sibs-bild.png" href="#" data-i18n="download">Herunterladen</a>
+              <button class="action" id="copyButton" type="button" data-i18n="copyPrompt">Prompt kopieren</button>
+              <button class="action" id="againButton" type="button" data-i18n="again">Nochmal</button>
+              <button class="action" id="newButton" type="button" data-i18n="newImage">Neues Bild</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <form class="dock" id="dock" autocomplete="off">
+        <label class="sr-only" for="prompt" data-i18n="promptLabel">Deine Bildidee</label>
+        <textarea id="prompt" rows="2" maxlength="2048" data-i18n-ph="promptPlaceholder" placeholder="Beschreibe das Bild, das du dir vorstellst …"></textarea>
+        <div class="dock-row">
+          <div class="styles" id="styles" role="radiogroup" data-i18n-aria="styleLabel" aria-label="Stil"></div>
+          <button class="generate" id="generateButton" type="submit"><span id="generateLabel" data-i18n="create">Bild erstellen</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="view gallery" id="viewGallery" hidden>
+      <div class="gallery-head">
+        <div>
+          <h2 data-i18n="galleryTitle">Deine Bilder</h2>
+          <p data-i18n="galleryNote">Gespeichert in diesem Browser. Mit Konto später auf allen Geräten.</p>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <h3 data-i18n="emptyTitle">Noch keine Bilder</h3>
+        <p data-i18n="emptyText">Alles, was du erstellst, landet automatisch hier.</p>
+        <button class="generate" type="button" id="emptyButton"><span data-i18n="emptyCta">Erstes Bild erstellen</span></button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="account" id="accountDialog" aria-labelledby="accountTitle">
+    <form method="dialog" class="account-close"><button type="submit" aria-label="Schließen">✕</button></form>
+    <h2 id="accountTitle" data-i18n="accountTitle">Bei Sibs anmelden</h2>
+    <p class="account-note" data-i18n="authNote">Konten und geräteübergreifendes Speichern kommen mit dem Backend.</p>
+    <div class="seg" role="tablist">
+      <button type="button" class="seg-btn is-active" data-mode="login" data-i18n="loginTab">Anmelden</button>
+      <button type="button" class="seg-btn" data-mode="register" data-i18n="registerTab">Registrieren</button>
+    </div>
+    <form id="authForm" class="auth-form">
+      <label><span data-i18n="email">E-Mail</span><input type="email" id="email" autocomplete="email" required></label>
+      <label><span data-i18n="password">Passwort</span><input type="password" id="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="generate" type="submit"><span id="authSubmit" data-i18n="loginSubmit">Anmelden</span></button>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status"></div>
-</body></html>
+</body>
+</html>
